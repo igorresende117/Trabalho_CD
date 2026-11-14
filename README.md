@@ -1,9 +1,9 @@
 # Trabalho_CD
 
 ## Integrantes do Grupo
-**Membro 1:** Igor Resende Shirabiyoshi - Matrícula: 12521BSI241
-**Membro 2:** Nome02 - Matrícula: 00000AAA000
-**Membro 3:** Nome03 - Matrícula: 00000AAA000
+* **Membro 1:** Igor Resende Shirabiyoshi - Matrícula: 12521BSI241
+* **Membro 2:** Nome02 - Matrícula: 00000AAA000
+* **Membro 3:** Nome03 - Matrícula: 00000AAA000
 
 ---
 

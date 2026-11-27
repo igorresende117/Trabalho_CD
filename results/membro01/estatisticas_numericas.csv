@@ -1,0 +1,11 @@
+,Média,Desvio Padrão,Mínimo,Mediana,Máximo
+Administrative,2.32,3.32,0.0,1.0,27.0
+Administrative_Duration,80.82,176.78,0.0,7.5,3398.75
+Informational,0.5,1.27,0.0,0.0,24.0
+Informational_Duration,34.47,140.75,0.0,0.0,2549.38
+ProductRelated,31.73,44.48,0.0,18.0,705.0
+ProductRelated_Duration,1194.75,1913.67,0.0,598.94,63973.52
+BounceRates,0.02,0.05,0.0,0.0,0.2
+ExitRates,0.04,0.05,0.0,0.03,0.2
+PageValues,5.89,18.57,0.0,0.0,361.76
+SpecialDay,0.06,0.2,0.0,0.0,1.0

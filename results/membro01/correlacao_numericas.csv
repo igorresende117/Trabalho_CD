@@ -1,0 +1,11 @@
+,Administrative,Administrative_Duration,Informational,Informational_Duration,ProductRelated,ProductRelated_Duration,BounceRates,ExitRates,PageValues,SpecialDay
+Administrative,1.0,0.6,0.38,0.26,0.43,0.37,-0.22,-0.32,0.1,-0.09
+Administrative_Duration,0.6,1.0,0.3,0.24,0.29,0.36,-0.14,-0.21,0.07,-0.07
+Informational,0.38,0.3,1.0,0.62,0.37,0.39,-0.12,-0.16,0.05,-0.05
+Informational_Duration,0.26,0.24,0.62,1.0,0.28,0.35,-0.07,-0.11,0.03,-0.03
+ProductRelated,0.43,0.29,0.37,0.28,1.0,0.86,-0.2,-0.29,0.06,-0.02
+ProductRelated_Duration,0.37,0.36,0.39,0.35,0.86,1.0,-0.18,-0.25,0.05,-0.04
+BounceRates,-0.22,-0.14,-0.12,-0.07,-0.2,-0.18,1.0,0.91,-0.12,0.07
+ExitRates,-0.32,-0.21,-0.16,-0.11,-0.29,-0.25,0.91,1.0,-0.17,0.1
+PageValues,0.1,0.07,0.05,0.03,0.06,0.05,-0.12,-0.17,1.0,-0.06
+SpecialDay,-0.09,-0.07,-0.05,-0.03,-0.02,-0.04,0.07,0.1,-0.06,1.0

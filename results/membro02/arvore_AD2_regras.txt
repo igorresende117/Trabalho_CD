@@ -1,0 +1,85 @@
+|--- PageValues <= 1.12
+|   |--- Month_Nov <= 0.50
+|   |   |--- PageValues <= 0.05
+|   |   |   |--- Month_Sep <= 0.50
+|   |   |   |   |--- Administrative_Duration <= 13.62
+|   |   |   |   |   |--- weights: [2973.00, 14.00] class: 0
+|   |   |   |   |--- Administrative_Duration >  13.62
+|   |   |   |   |   |--- weights: [1855.00, 56.00] class: 0
+|   |   |   |--- Month_Sep >  0.50
+|   |   |   |   |--- ProductRelated_Duration <= 62.10
+|   |   |   |   |   |--- weights: [20.00, 8.00] class: 0
+|   |   |   |   |--- ProductRelated_Duration >  62.10
+|   |   |   |   |   |--- weights: [190.00, 15.00] class: 0
+|   |   |--- PageValues >  0.05
+|   |   |   |--- weights: [26.00, 8.00] class: 0
+|   |--- Month_Nov >  0.50
+|   |   |--- ProductRelated_Duration <= 1887.94
+|   |   |   |--- TrafficType_2 <= 0.50
+|   |   |   |   |--- TrafficType_8 <= 0.50
+|   |   |   |   |   |--- weights: [627.00, 24.00] class: 0
+|   |   |   |   |--- TrafficType_8 >  0.50
+|   |   |   |   |   |--- weights: [58.00, 11.00] class: 0
+|   |   |   |--- TrafficType_2 >  0.50
+|   |   |   |   |--- ProductRelated <= 39.50
+|   |   |   |   |   |--- weights: [338.00, 36.00] class: 0
+|   |   |   |   |--- ProductRelated >  39.50
+|   |   |   |   |   |--- weights: [41.00, 12.00] class: 0
+|   |   |--- ProductRelated_Duration >  1887.94
+|   |   |   |--- ProductRelated <= 98.50
+|   |   |   |   |--- OperatingSystems_1 <= 0.50
+|   |   |   |   |   |--- weights: [165.00, 32.00] class: 0
+|   |   |   |   |--- OperatingSystems_1 >  0.50
+|   |   |   |   |   |--- weights: [28.00, 13.00] class: 0
+|   |   |   |--- ProductRelated >  98.50
+|   |   |   |   |--- ProductRelated <= 113.50
+|   |   |   |   |   |--- weights: [14.00, 13.00] class: 0
+|   |   |   |   |--- ProductRelated >  113.50
+|   |   |   |   |   |--- weights: [74.00, 25.00] class: 0
+|--- PageValues >  1.12
+|   |--- BounceRates <= 0.00
+|   |   |--- PageValues <= 14.79
+|   |   |   |--- Administrative <= 4.50
+|   |   |   |   |--- ProductRelated_Duration <= 2459.56
+|   |   |   |   |   |--- weights: [36.00, 80.00] class: 1
+|   |   |   |   |--- ProductRelated_Duration >  2459.56
+|   |   |   |   |   |--- weights: [14.00, 8.00] class: 0
+|   |   |   |--- Administrative >  4.50
+|   |   |   |   |--- Month_Nov <= 0.50
+|   |   |   |   |   |--- weights: [55.00, 22.00] class: 0
+|   |   |   |   |--- Month_Nov >  0.50
+|   |   |   |   |   |--- weights: [14.00, 18.00] class: 1
+|   |   |--- PageValues >  14.79
+|   |   |   |--- Administrative <= 5.50
+|   |   |   |   |--- ProductRelated_Duration <= 1124.96
+|   |   |   |   |   |--- weights: [23.00, 307.00] class: 1
+|   |   |   |   |--- ProductRelated_Duration >  1124.96
+|   |   |   |   |   |--- weights: [36.00, 124.00] class: 1
+|   |   |   |--- Administrative >  5.50
+|   |   |   |   |--- PageValues <= 41.60
+|   |   |   |   |   |--- weights: [36.00, 42.00] class: 1
+|   |   |   |   |--- PageValues >  41.60
+|   |   |   |   |   |--- weights: [6.00, 25.00] class: 1
+|   |--- BounceRates >  0.00
+|   |   |--- Month_Nov <= 0.50
+|   |   |   |--- ProductRelated_Duration <= 1327.76
+|   |   |   |   |--- PageValues <= 10.57
+|   |   |   |   |   |--- weights: [58.00, 29.00] class: 0
+|   |   |   |   |--- PageValues >  10.57
+|   |   |   |   |   |--- weights: [81.00, 109.00] class: 1
+|   |   |   |--- ProductRelated_Duration >  1327.76
+|   |   |   |   |--- Month_Mar <= 0.50
+|   |   |   |   |   |--- weights: [280.00, 79.00] class: 0
+|   |   |   |   |--- Month_Mar >  0.50
+|   |   |   |   |   |--- weights: [28.00, 32.00] class: 1
+|   |   |--- Month_Nov >  0.50
+|   |   |   |--- ExitRates <= 0.02
+|   |   |   |   |--- Administrative_Duration <= 307.95
+|   |   |   |   |   |--- weights: [28.00, 101.00] class: 1
+|   |   |   |   |--- Administrative_Duration >  307.95
+|   |   |   |   |   |--- weights: [20.00, 20.00] class: 0
+|   |   |   |--- ExitRates >  0.02
+|   |   |   |   |--- ProductRelated_Duration <= 4586.30
+|   |   |   |   |   |--- weights: [74.00, 48.00] class: 0
+|   |   |   |   |--- ProductRelated_Duration >  4586.30
+|   |   |   |   |   |--- weights: [9.00, 25.00] class: 1

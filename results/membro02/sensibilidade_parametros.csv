@@ -1,0 +1,17 @@
+parametro,valor,f1_treino,f1_validacao,pr_auc_validacao
+max_depth,2,0.574,0.5719,0.5939
+max_depth,3,0.6481,0.6333,0.6477
+max_depth,4,0.6644,0.6427,0.686
+max_depth,5,0.6908,0.6582,0.6972
+max_depth,6,0.6879,0.6355,0.7007
+max_depth,8,0.7127,0.6245,0.6828
+max_depth,10,0.7156,0.625,0.6788
+max_depth,15,0.7157,0.6223,0.6718
+max_depth,20,0.7157,0.6223,0.6727
+n_estimators,10,0.6971,0.6483,0.6776
+n_estimators,25,0.6996,0.6517,0.6976
+n_estimators,50,0.7001,0.6567,0.7099
+n_estimators,100,0.6991,0.6566,0.7162
+n_estimators,200,0.6995,0.6547,0.7151
+n_estimators,300,0.6989,0.6563,0.7187
+n_estimators,500,0.6995,0.6547,0.7172

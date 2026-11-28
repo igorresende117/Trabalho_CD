@@ -1,0 +1,4 @@
+config,acuracia_media,acuracia_dp,acuracia_balanceada_media,acuracia_balanceada_dp,precisao_media,precisao_dp,revocacao_media,revocacao_dp,f1_media,f1_dp,roc_auc_media,roc_auc_dp,pr_auc_media,pr_auc_dp,f1_treino_media
+AD1,0.8587,0.0058,0.7434,0.0187,0.5461,0.0192,0.5756,0.0417,0.5598,0.0238,0.7434,0.0187,0.3808,0.0214,1.0
+AD2,0.9005,0.0066,0.7843,0.0243,0.7119,0.0315,0.6153,0.0544,0.6582,0.0314,0.9131,0.0123,0.6972,0.0279,0.6908
+AD3,0.8469,0.0164,0.848,0.0138,0.5082,0.031,0.8496,0.0291,0.6351,0.0241,0.9203,0.0056,0.6939,0.0291,0.6552

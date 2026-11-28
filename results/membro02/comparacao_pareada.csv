@@ -1,0 +1,10 @@
+comparacao,medida,diferenca_media,folds_a_favor_do_primeiro,p_wilcoxon
+RF3 - AD2,f1,-0.0019,3,0.4316
+RF3 - AD2,pr_auc,0.0215,7,0.0645
+RF3 - AD2,roc_auc,0.013,10,0.002
+RF3 - AD3,f1,0.0212,8,0.0137
+RF3 - AD3,pr_auc,0.0247,9,0.0059
+RF3 - AD3,roc_auc,0.0059,9,0.0039
+RF2 - AD2,f1,-0.0823,0,0.002
+RF2 - AD2,pr_auc,0.0473,10,0.002
+RF2 - AD2,roc_auc,0.0124,10,0.002

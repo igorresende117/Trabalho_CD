@@ -2,7 +2,7 @@
 
 ## Integrantes do Grupo
 * **Membro 1:** Igor Resende Shirabiyoshi - Matrícula: 12521BSI241
-* **Membro 2:** Nome02 - Matrícula: 00000AAA000
+* **Membro 2:** Matheus Filipe Barcelos Balbino - Matrícula: 12421BSI305
 * **Membro 3:** Felipe Medeiros - Matrícula: 12211BSI235
 
 ---

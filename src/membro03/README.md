@@ -1,4 +1,4 @@
-# Membro 3: KNN e Regressão Linear
+# Membro 3: KNN e Regressão Logistica
 
 Executar a partir da raiz do repositório.
 

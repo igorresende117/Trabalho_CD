@@ -69,7 +69,14 @@ def metricas(y, yhat, prob):
 # ------ 1) Comparação pareada via 10-fold CV no treino ------
 print("1) COMPARAÇÃO PAREADA (10-fold CV no treino)")
 cv = StratifiedKFold(n_splits=10, shuffle=True, random_state=SEED)
-scorings = ["f1", "roc_auc", "average_precision"]
+scorings = [
+    "accuracy",
+    "balanced_accuracy",
+    "f1",
+    "roc_auc",
+    "average_precision",
+    "matthews_corrcoef",
+]
 
 k_scores = {}
 for k in range(1, MAX_K + 1, 2):
@@ -82,7 +89,6 @@ for k in range(1, MAX_K + 1, 2):
         n_jobs=-1,
     )
     k_scores[k] = r
-best_k = max(k_scores, key=lambda k: k_scores[k]["test_f1"].mean())
 
 c_scores = {}
 for c in C_VALUES:
@@ -95,29 +101,35 @@ for c in C_VALUES:
         n_jobs=-1,
     )
     c_scores[c] = r
-best_c = max(c_scores, key=lambda c: c_scores[c]["test_f1"].mean())
 
-print(f"  melhor k (KNN): {best_k}  |  melhor C (LogReg): {best_c}")
-print("  (devem bater com knn.py e lr.py)\n")
+# Critério principal: PR-AUC (robusto ao desbalanceamento).
+best_k_acc = max(k_scores, key=lambda k: k_scores[k]["test_accuracy"].mean())
+best_k_bal = max(k_scores, key=lambda k: k_scores[k]["test_balanced_accuracy"].mean())
+best_k_f1 = max(k_scores, key=lambda k: k_scores[k]["test_f1"].mean())
+best_k_pr = max(k_scores, key=lambda k: k_scores[k]["test_average_precision"].mean())
+best_k_mcc = max(k_scores, key=lambda k: k_scores[k]["test_matthews_corrcoef"].mean())
 
-linhas = []
-for metrica in scorings:
-    a = k_scores[best_k][f"test_{metrica}"]
-    b = c_scores[best_c][f"test_{metrica}"]
-    d = a - b
-    linhas.append(
-        {
-            "medida": metrica,
-            "knn_media": a.mean(),
-            "lr_media": b.mean(),
-            "diferenca": d.mean(),
-            "folds_knn_melhor": int((d > 0).sum()),
-            "p_wilcoxon": wilcoxon(d).pvalue if (d != 0).any() else 1.0,
-        }
-    )
-pareado = pd.DataFrame(linhas).round(4)
-pareado.to_csv(RESULTS_DIR / "comparacao_pareada.csv", index=False)
-print(pareado.to_string(index=False))
+best_c_acc = max(c_scores, key=lambda c: c_scores[c]["test_accuracy"].mean())
+best_c_bal = max(c_scores, key=lambda c: c_scores[c]["test_balanced_accuracy"].mean())
+best_c_f1 = max(c_scores, key=lambda c: c_scores[c]["test_f1"].mean())
+best_c_pr = max(c_scores, key=lambda c: c_scores[c]["test_average_precision"].mean())
+best_c_mcc = max(c_scores, key=lambda c: c_scores[c]["test_matthews_corrcoef"].mean())
+
+print(f"  melhor k por acurácia            (CV): {best_k_acc}")
+print(f"  melhor k por acurácia balanceada (CV): {best_k_bal}")
+print(f"  melhor k por F1                  (CV): {best_k_f1}")
+print(f"  melhor k por PR-AUC              (CV): {best_k_pr}")
+print(f"  melhor k por MCC                 (CV): {best_k_mcc}")
+print(f"  melhor C por acurácia            (CV): {best_c_acc}")
+print(f"  melhor C por acurácia balanceada (CV): {best_c_bal}")
+print(f"  melhor C por F1                  (CV): {best_c_f1}")
+print(f"  melhor C por PR-AUC              (CV): {best_c_pr}")
+print(f"  melhor C por MCC                 (CV): {best_c_mcc}\n")
+
+best_k, best_c = best_k_pr, best_c_pr
+print(f"    KNN   -> k = {best_k}")
+print(f"    LogReg -> C = {best_c}\n")
+
 
 # ------ 2) Métricas no teste + matrizes de confusão ------
 print("\n2) MÉTRICAS NO TESTE")
@@ -150,67 +162,86 @@ cm_df.to_csv(RESULTS_DIR / "matrizes_confusao.csv")
 print("\nMatrizes de confusão (melhores hiperparâmetros):")
 print(cm_df.to_string())
 
-# --- Plot das matrizes de confusão: k = 1,3,5 e C = 0.1,1,10 ---
-K_PLOT = [1, 3, 5]
-C_PLOT = [0.1, 1, 10]
 
-fig, axes = plt.subplots(2, 3, figsize=(13, 8), layout="constrained")
+def plot_cm(ax, cm, criterio, valor_linha, cmap):
+    disp = ConfusionMatrixDisplay(
+        confusion_matrix=cm,
+        display_labels=["Não compra", "Compra"],
+    )
+    disp.plot(ax=ax, cmap=cmap, colorbar=False, values_format="d")
 
-for col, k in enumerate(K_PLOT):
+    # Critério (em negrito) como título; valor numa segunda linha logo abaixo
+    ax.set_title(criterio, fontsize=11, fontweight="bold", pad=22)
+    ax.text(
+        0.5,
+        1.02,
+        valor_linha,
+        transform=ax.transAxes,
+        ha="center",
+        va="bottom",
+        fontsize=10,
+    )
+    ax.set_xlabel("Previsto")
+    ax.set_ylabel("Real")
+    rotulos = [["TN", "FP"], ["FN", "TP"]]
+    for i in range(2):
+        for j in range(2):
+            cor_texto = "white" if cm[i, j] > cm.max() / 2 else "black"
+            ax.text(
+                j,
+                i - 0.22,
+                rotulos[i][j],
+                ha="center",
+                va="center",
+                fontsize=11,
+                fontweight="bold",
+                color=cor_texto,
+            )
+
+
+# --- Imagem 1: KNN ---
+k_criterios = [
+    (best_k_acc, "acurácia", k_scores[best_k_acc]["test_accuracy"].mean()),
+    (
+        best_k_bal,
+        "acurácia balanceada",
+        k_scores[best_k_bal]["test_balanced_accuracy"].mean(),
+    ),
+    (best_k_f1, "F1", k_scores[best_k_f1]["test_f1"].mean()),
+    (best_k_pr, "PR-AUC", k_scores[best_k_pr]["test_average_precision"].mean()),
+    (best_k_mcc, "MCC", k_scores[best_k_mcc]["test_matthews_corrcoef"].mean()),
+]
+fig, axes = plt.subplots(
+    1, len(k_criterios), figsize=(4.5 * len(k_criterios), 4.6), layout="constrained"
+)
+for ax, (k, criterio, score) in zip(axes, k_criterios):
     modelo = KNeighborsClassifier(n_neighbors=k).fit(Xk_tr, yk_tr)
     cm = confusion_matrix(yk_te, modelo.predict(Xk_te))
-    ax = axes[0, col]
-    disp = ConfusionMatrixDisplay(
-        confusion_matrix=cm,
-        display_labels=["Não compra", "Compra"],
-    )
-    disp.plot(ax=ax, cmap="Blues", colorbar=False, values_format="d")
-    ax.set_title(f"KNN (k={k})")
-    ax.set_xlabel("Previsto")
-    ax.set_ylabel("Real")
-    rotulos = [["TN", "FP"], ["FN", "TP"]]
-    for i in range(2):
-        for j in range(2):
-            cor_texto = "white" if cm[i, j] > cm.max() / 2 else "black"
-            ax.text(
-                j,
-                i - 0.22,
-                rotulos[i][j],
-                ha="center",
-                va="center",
-                fontsize=11,
-                fontweight="bold",
-                color=cor_texto,
-            )
+    plot_cm(ax, cm, criterio, f"k={k}   (CV={score:.4f})", "Blues")
+fig.savefig(RESULTS_DIR / "matrizes_confusao_knn.png", dpi=170)
+plt.close(fig)
 
-for col, c in enumerate(C_PLOT):
+
+# --- Imagem 2: LogReg ---
+c_criterios = [
+    (best_c_acc, "acurácia", c_scores[best_c_acc]["test_accuracy"].mean()),
+    (
+        best_c_bal,
+        "acurácia balanceada",
+        c_scores[best_c_bal]["test_balanced_accuracy"].mean(),
+    ),
+    (best_c_f1, "F1", c_scores[best_c_f1]["test_f1"].mean()),
+    (best_c_pr, "PR-AUC", c_scores[best_c_pr]["test_average_precision"].mean()),
+    (best_c_mcc, "MCC", c_scores[best_c_mcc]["test_matthews_corrcoef"].mean()),
+]
+fig, axes = plt.subplots(
+    1, len(c_criterios), figsize=(4.5 * len(c_criterios), 4.6), layout="constrained"
+)
+for ax, (c, criterio, score) in zip(axes, c_criterios):
     modelo = LogisticRegression(C=c, max_iter=1000).fit(Xl_tr, yl_tr)
     cm = confusion_matrix(yl_te, modelo.predict(Xl_te))
-    ax = axes[1, col]
-    disp = ConfusionMatrixDisplay(
-        confusion_matrix=cm,
-        display_labels=["Não compra", "Compra"],
-    )
-    disp.plot(ax=ax, cmap="Oranges", colorbar=False, values_format="d")
-    ax.set_title(f"LogReg (C={c})")
-    ax.set_xlabel("Previsto")
-    ax.set_ylabel("Real")
-    rotulos = [["TN", "FP"], ["FN", "TP"]]
-    for i in range(2):
-        for j in range(2):
-            cor_texto = "white" if cm[i, j] > cm.max() / 2 else "black"
-            ax.text(
-                j,
-                i - 0.22,
-                rotulos[i][j],
-                ha="center",
-                va="center",
-                fontsize=11,
-                fontweight="bold",
-                color=cor_texto,
-            )
-
-fig.savefig(RESULTS_DIR / "matrizes_confusao.png", dpi=170)
+    plot_cm(ax, cm, criterio, f"C={c}   (CV={score:.4f})", "Oranges")
+fig.savefig(RESULTS_DIR / "matrizes_confusao_logreg.png", dpi=170)
 plt.close(fig)
 
 # ------ 3) McNemar (teste pareado nas predições do teste) ------
@@ -272,14 +303,23 @@ print(lim.to_string(index=False))
 
 # ------ 5) Sensibilidade: k no KNN, C na LogReg ------
 print("\n5) SENSIBILIDADE DE HIPERPARÂMETROS")
+
+METRICAS_SENS = [
+    ("accuracy", "test_accuracy"),
+    ("balanced_accuracy", "test_balanced_accuracy"),
+    ("f1", "test_f1"),
+    ("roc_auc", "test_roc_auc"),
+    ("average_precision", "test_average_precision"),
+    ("matthews_corrcoef", "test_matthews_corrcoef"),
+]
+
 k_curve = pd.DataFrame(
     [
         {
             "modelo": "KNN",
             "parametro": "n_neighbors",
             "valor": k,
-            "f1": k_scores[k]["test_f1"].mean(),
-            "pr_auc": k_scores[k]["test_average_precision"].mean(),
+            **{nome: k_scores[k][chave].mean() for nome, chave in METRICAS_SENS},
         }
         for k in k_scores
     ]
@@ -290,8 +330,7 @@ c_curve = pd.DataFrame(
             "modelo": "LogReg",
             "parametro": "C",
             "valor": c,
-            "f1": c_scores[c]["test_f1"].mean(),
-            "pr_auc": c_scores[c]["test_average_precision"].mean(),
+            **{nome: c_scores[c][chave].mean() for nome, chave in METRICAS_SENS},
         }
         for c in c_scores
     ]
@@ -303,32 +342,55 @@ print(k_curve.round(4).to_string(index=False))
 print()
 print(c_curve.round(4).to_string(index=False))
 
-fig, axes = plt.subplots(1, 2, figsize=(11, 4), layout="constrained")
+CORES = {
+    "accuracy": "#2a6fbb",
+    "balanced_accuracy": "#e08a2e",
+    "f1": "#2ca02c",
+    "roc_auc": "#d62728",
+    "average_precision": "#9467bd",
+    "matthews_corrcoef": "#8c564b",
+}
+MARCADORES = {
+    "accuracy": "o",
+    "balanced_accuracy": "s",
+    "f1": "^",
+    "roc_auc": "D",
+    "average_precision": "v",
+    "matthews_corrcoef": "P",
+}
 
-# --- KNN: apenas os k realmente testados (1, 3, 5, ...), com hastes verticais ---
+fig, axes = plt.subplots(1, 2, figsize=(13, 4.8), layout="constrained")
+
+# --- KNN: pontos só nas posições reais testadas (1, 3, 5, ...) ---
 ax = axes[0]
 ks = k_curve["valor"].to_numpy()
-y_f1 = k_curve["f1"].to_numpy()
-y_pr = k_curve["pr_auc"].to_numpy()
-ymin = min(y_f1.min(), y_pr.min()) * 0.95
-
-ax.vlines(ks, ymin, y_f1, color="#2a6fbb", alpha=0.6, linewidth=1.2)
-ax.vlines(
-    ks, ymin, y_pr, color="#e08a2e", alpha=0.6, linewidth=1.2, linestyles="dashed"
-)
-ax.plot(ks, y_f1, "o", color="#2a6fbb", markersize=6, label="F1")
-ax.plot(ks, y_pr, "s", color="#e08a2e", markersize=6, label="PR-AUC")
+for metrica, _ in METRICAS_SENS:
+    ax.plot(
+        ks,
+        k_curve[metrica].to_numpy(),
+        marker=MARCADORES[metrica],
+        color=CORES[metrica],
+        markersize=6,
+        linewidth=1.3,
+        label=metrica,
+    )
 ax.set_xticks(ks)
 ax.set_xticklabels([str(k) for k in ks])
-ax.set_ylim(ymin, max(y_f1.max(), y_pr.max()) * 1.02)
 ax.set(title="KNN — variação em k", xlabel="n_neighbors", ylabel="média 10 folds")
 ax.grid(alpha=0.25)
-ax.legend()
 
-# --- LogReg: mantém a linha contínua, eixo log ---
+# --- LogReg: mesmo estilo, eixo log para C ---
 ax = axes[1]
-ax.plot(c_curve["valor"], c_curve["f1"], "o-", color="#2a6fbb", label="F1")
-ax.plot(c_curve["valor"], c_curve["pr_auc"], "s--", color="#e08a2e", label="PR-AUC")
+for metrica, _ in METRICAS_SENS:
+    ax.plot(
+        c_curve["valor"],
+        c_curve[metrica],
+        marker=MARCADORES[metrica],
+        color=CORES[metrica],
+        markersize=6,
+        linewidth=1.3,
+        label=metrica,
+    )
 ax.set(
     title="LogReg — variação em C",
     xlabel="C",
@@ -336,9 +398,21 @@ ax.set(
     xscale="log",
 )
 ax.grid(alpha=0.25)
-ax.legend()
 
-fig.savefig(RESULTS_DIR / "sensibilidade.png", dpi=170)
+# --- Legenda única, fora do gráfico (à direita) ---
+handles, labels = axes[0].get_legend_handles_labels()
+fig.legend(
+    handles,
+    labels,
+    loc="center left",
+    bbox_to_anchor=(1.0, 0.5),
+    title="métrica",
+    fontsize=10,
+    title_fontsize=11,
+    frameon=False,
+)
+
+fig.savefig(RESULTS_DIR / "sensibilidade.png", dpi=170, bbox_inches="tight")
 plt.close(fig)
 
 # ------ 6) Curvas ROC e Precision-Recall no teste ------

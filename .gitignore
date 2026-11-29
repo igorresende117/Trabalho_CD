@@ -218,3 +218,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Felipe
+.vscode/settings.json
+src/membro03/todo.txt
+src/membro03/processados
+src/membro03/resultados

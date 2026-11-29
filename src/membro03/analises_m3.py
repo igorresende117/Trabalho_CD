@@ -31,7 +31,7 @@ C_VALUES = [0.01, 0.1, 1, 10, 100]
 
 HERE = Path(__file__).resolve().parent
 OUT_DIR = HERE / "processados"
-RESULTS_DIR = HERE / "resultados"
+RESULTS_DIR = HERE.parents[1] / "results" / "membro03"
 RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 
 # --- Abrir arquivos ---

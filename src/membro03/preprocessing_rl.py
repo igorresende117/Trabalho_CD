@@ -23,7 +23,7 @@ df = df.loc[:, df.nunique() > 1]  # remover colunas todos valores iguais
 df = df.replace({"TRUE": 1, "FALSE": 0})
 df = df.astype({c: int for c in df.select_dtypes("bool").columns})
 
-# encontrar valores ausentes
+# conta quantos valores ausentes
 missing = df.isna().sum()
 print(missing[missing > 0].sort_values(ascending=False))
 

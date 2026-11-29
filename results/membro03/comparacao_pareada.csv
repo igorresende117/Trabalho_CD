@@ -1,0 +1,4 @@
+medida,knn_media,lr_media,diferenca,folds_knn_melhor,p_wilcoxon
+f1,0.4938,0.6192,-0.1254,0,0.002
+roc_auc,0.7551,0.9128,-0.1577,0,0.002
+average_precision,0.4329,0.6872,-0.2544,0,0.002

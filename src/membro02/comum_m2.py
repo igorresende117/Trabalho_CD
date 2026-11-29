@@ -22,7 +22,7 @@ RESULTS_DIR = BASE_DIR / "results" / "membro02"
 RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 
 SEED = 42
-TEST_SIZE = 0.30
+TEST_SIZE = 0.20
 CATEGORICOS = ["Month", "OperatingSystems", "Browser", "Region",
                "TrafficType", "VisitorType"]
 METRICAS_CV = {"acuracia": "accuracy", "acuracia_balanceada": "balanced_accuracy",
@@ -40,7 +40,7 @@ def carregar_dados():
 
 
 def dividir(X, y):
-    """Holdout estratificado. O índice é o número da linha no CSV (a partir de 0)."""
+    """Holdout estratificado (80/20). O índice é o número da linha no CSV (a partir de 0)."""
     return train_test_split(X, y, test_size=TEST_SIZE, stratify=y, random_state=SEED)
 
 
@@ -129,5 +129,5 @@ def executar_experimento(configs, prefixo, titulo):
     with pd.option_context("display.width", 200, "display.max_columns", 40):
         print("\nVALIDAÇÃO CRUZADA (10 folds, só treino)")
         print(cv_df.set_index("config").T.round(4))
-        print("\nTESTE (30%)")
+        print("\nTESTE (20%)")
         print(te_df.set_index("config").T.round(4))

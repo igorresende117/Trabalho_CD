@@ -361,7 +361,7 @@ MARCADORES = {
 
 fig, axes = plt.subplots(1, 2, figsize=(13, 4.8), layout="constrained")
 
-# --- KNN: pontos só nas posições reais testadas (1, 3, 5, ...) ---
+# --- KNN ---
 ax = axes[0]
 ks = k_curve["valor"].to_numpy()
 for metrica, _ in METRICAS_SENS:
@@ -379,7 +379,7 @@ ax.set_xticklabels([str(k) for k in ks])
 ax.set(title="KNN — variação em k", xlabel="n_neighbors", ylabel="média 10 folds")
 ax.grid(alpha=0.25)
 
-# --- LogReg: mesmo estilo, eixo log para C ---
+# --- LogReg ---
 ax = axes[1]
 for metrica, _ in METRICAS_SENS:
     ax.plot(

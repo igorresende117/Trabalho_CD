@@ -1,15 +1,10 @@
 from pathlib import Path
 import pandas as pd
-import numpy as np
 
-from sklearn.preprocessing import (
-    StandardScaler,
-    MinMaxScaler,
-    RobustScaler,
-    MaxAbsScaler,
-    PowerTransformer,
-    QuantileTransformer,
-)
+from sklearn.preprocessing import StandardScaler
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler, OneHotEncoder
+from sklearn.compose import ColumnTransformer
 
 # ------ Abrir o arquivo ------
 # Usa o caminho relativo ao arquivo
@@ -22,13 +17,24 @@ df = pd.read_csv(DATA_PATH)
 # ------ Pré processamento ------
 df = df.drop_duplicates()  # remover duplicatas
 df = df.loc[:, df.nunique() > 1]  # remover colunas todos valores iguais
-df = df.replace({"TRUE": 1, "FALSE": 0})  # texto p/ int
+
+# texto p/ int
+df = df.replace({"TRUE": 1, "FALSE": 0})
+df = df.astype({c: int for c in df.select_dtypes("bool").columns})
 
 # encontrar valores ausentes
 missing = df.isna().sum()
 print(missing[missing > 0].sort_values(ascending=False))
 
-# One hot encoding
+# --- Split ---
+X = df.drop(columns=["Revenue"])
+y = df["Revenue"]
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42, stratify=y
+)
+
+# --- One hot encoding e Normalizacao ---
 categorical_cols = [
     "Month",
     "OperatingSystems",
@@ -38,10 +44,6 @@ categorical_cols = [
     "VisitorType",
 ]
 
-df_one_hot = pd.get_dummies(df, columns=categorical_cols, dtype=int)
-
-# --- Normalizacao ---
-# Cria tabelas com tipos diferentes para testes
 num_cols = [
     "Administrative",
     "Administrative_Duration",
@@ -54,23 +56,27 @@ num_cols = [
     "PageValues",
     "SpecialDay",
 ]
-other_cols = [c for c in df_one_hot.columns if c not in num_cols]
-
-scalers = {
-    "standard": StandardScaler(),
-    "minmax": MinMaxScaler(),
-    "robust": RobustScaler(),
-    "maxabs": MaxAbsScaler(),
-}
-
-dfs = {}
-
-# Aplica metodos de normalizacao definidos em scalers
-for name, scaler in scalers.items():
-    scaled = scaler.fit_transform(df_one_hot[num_cols])
-    scaled_df = pd.DataFrame(scaled, columns=num_cols, index=df_one_hot.index)
-    dfs[name] = pd.concat([df_one_hot[other_cols], scaled_df], axis=1)
 
 
-print(df.iloc[0].tolist())
-print(df_one_hot.iloc[0].tolist())
+preprocessor = ColumnTransformer(
+    transformers=[
+        ("num", StandardScaler(), num_cols),
+        (
+            "cat",
+            OneHotEncoder(handle_unknown="ignore", sparse_output=False, dtype=int),
+            categorical_cols,
+        ),
+    ],
+    remainder="passthrough",
+    verbose_feature_names_out=False,
+).set_output(transform="pandas")
+
+X_train = preprocessor.fit_transform(X_train)
+X_test = preprocessor.transform(X_test)
+
+# --- Salvar ---
+OUT_DIR = Path(__file__).resolve().parent / "processados"
+OUT_DIR.mkdir(parents=True, exist_ok=True)
+
+X_train.assign(Revenue=y_train).to_csv(OUT_DIR / "knn_train.csv", index=False)
+X_test.assign(Revenue=y_test).to_csv(OUT_DIR / "knn_test.csv", index=False)

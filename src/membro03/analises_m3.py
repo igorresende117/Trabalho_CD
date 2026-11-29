@@ -147,24 +147,27 @@ cm_df = pd.DataFrame(
     }
 )
 cm_df.to_csv(RESULTS_DIR / "matrizes_confusao.csv")
-print("\nMatrizes de confusão:")
+print("\nMatrizes de confusão (melhores hiperparâmetros):")
 print(cm_df.to_string())
 
-# --- Plot das matrizes de confusão ---
-fig, axes = plt.subplots(1, 2, figsize=(10, 4.2), layout="constrained")
-for ax, nome, cm, cor in [
-    (axes[0], "KNN", cm_knn, "Blues"),
-    (axes[1], "LogReg", cm_lr, "Oranges"),
-]:
+# --- Plot das matrizes de confusão: k = 1,3,5 e C = 0.1,1,10 ---
+K_PLOT = [1, 3, 5]
+C_PLOT = [0.1, 1, 10]
+
+fig, axes = plt.subplots(2, 3, figsize=(13, 8), layout="constrained")
+
+for col, k in enumerate(K_PLOT):
+    modelo = KNeighborsClassifier(n_neighbors=k).fit(Xk_tr, yk_tr)
+    cm = confusion_matrix(yk_te, modelo.predict(Xk_te))
+    ax = axes[0, col]
     disp = ConfusionMatrixDisplay(
         confusion_matrix=cm,
         display_labels=["Não compra", "Compra"],
     )
-    disp.plot(ax=ax, cmap=cor, colorbar=False, values_format="d")
-    ax.set_title(f"{nome} — matriz de confusão (teste)")
+    disp.plot(ax=ax, cmap="Blues", colorbar=False, values_format="d")
+    ax.set_title(f"KNN (k={k})")
     ax.set_xlabel("Previsto")
     ax.set_ylabel("Real")
-
     rotulos = [["TN", "FP"], ["FN", "TP"]]
     for i in range(2):
         for j in range(2):
@@ -179,6 +182,34 @@ for ax, nome, cm, cor in [
                 fontweight="bold",
                 color=cor_texto,
             )
+
+for col, c in enumerate(C_PLOT):
+    modelo = LogisticRegression(C=c, max_iter=1000).fit(Xl_tr, yl_tr)
+    cm = confusion_matrix(yl_te, modelo.predict(Xl_te))
+    ax = axes[1, col]
+    disp = ConfusionMatrixDisplay(
+        confusion_matrix=cm,
+        display_labels=["Não compra", "Compra"],
+    )
+    disp.plot(ax=ax, cmap="Oranges", colorbar=False, values_format="d")
+    ax.set_title(f"LogReg (C={c})")
+    ax.set_xlabel("Previsto")
+    ax.set_ylabel("Real")
+    rotulos = [["TN", "FP"], ["FN", "TP"]]
+    for i in range(2):
+        for j in range(2):
+            cor_texto = "white" if cm[i, j] > cm.max() / 2 else "black"
+            ax.text(
+                j,
+                i - 0.22,
+                rotulos[i][j],
+                ha="center",
+                va="center",
+                fontsize=11,
+                fontweight="bold",
+                color=cor_texto,
+            )
+
 fig.savefig(RESULTS_DIR / "matrizes_confusao.png", dpi=170)
 plt.close(fig)
 
